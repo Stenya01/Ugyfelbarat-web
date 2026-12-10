@@ -1,0 +1,17 @@
+# Pages CMS (https://pagescms.org) – böngészős szerkesztő a GitHub repóhoz, ingyenes.
+# Belépés GitHub-fiókkal, és a támogatási oldalak űrlapként szerkeszthetők.
+content:
+  - name: tamogatasok
+    label: Támogatások
+    type: collection
+    path: src/content/tamogatasok
+    format: yaml-frontmatter
+    fields:
+      - { name: cim, label: Cím, type: string }
+      - { name: rovid, label: Rövid leírás, type: text }
+      - { name: kiemeles, label: Kiemelés (pl. fix 3%), type: string }
+      - { name: sorrend, label: Sorrend, type: number }
+      - { name: frissitve, label: Utoljára frissítve (ÉÉÉÉ-HH-NN), type: string }
+      - { name: ellenorizve, label: Ellenőrizve, type: boolean }
+      - { name: forras, label: Forrás link, type: string }
+      - { name: body, label: Szöveg, type: rich-text }

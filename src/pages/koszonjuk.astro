@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+---
+<Base title="Köszönjük!" description="Megkaptuk az üzeneted." noindex>
+  <section class="section"><div class="wrap center" style="max-width:640px">
+    <h1>Köszönjük, megkaptuk!</h1>
+    <p class="lead">Munkaidőben általában 1 órán belül visszahívunk. Ha sürgős, hívj most: <a href={`tel:${site.telefonLink}`}>{site.telefon}</a></p>
+    <p><a href="/ingatlanok/" class="btn btn-lila">Addig nézz körül az ingatlanok között</a></p>
+  </div></section>
+</Base>

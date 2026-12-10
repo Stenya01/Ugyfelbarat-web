@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ugyfelbaratingatlan.hu/sitemap-index.xml

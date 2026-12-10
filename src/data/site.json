@@ -1,0 +1,32 @@
+{
+  "_megjegyzes": "Az iroda alapadatai. Itt írd át a telefonszámot, e-mailt, nyitvatartást: minden oldalon frissül.",
+  "nev": "Ügyfélbarát Ingatlan Iroda",
+  "rovidNev": "Ügyfélbarát Ingatlan",
+  "szlogen": "Pápai otthon, hitel és támogatás egy helyen, díjmentesen.",
+  "cim": "8500 Pápa, Fő tér 28.",
+  "telefon": "+36 00 000 0000",
+  "telefonLink": "+36000000000",
+  "email": "info@ugyfelbaratingatlan.hu",
+  "nyitvatartas": [
+    { "nap": "Hétfő–Péntek", "ido": "9:00–17:00" },
+    { "nap": "Szombat", "ido": "Előzetes egyeztetéssel" }
+  ],
+  "terkepLink": "https://www.google.com/maps/search/?api=1&query=P%C3%A1pa%2C+F%C5%91+t%C3%A9r+28",
+  "terkepBeagyazas": "https://www.google.com/maps?q=P%C3%A1pa,+F%C5%91+t%C3%A9r+28&output=embed",
+  "evekSzama": 12,
+  "kozossegi": {
+    "facebook": "https://www.facebook.com/ugyfelbaratingatlan",
+    "instagram": "https://www.instagram.com/ugyfelbarat_ingatlan/",
+    "youtube": "https://www.youtube.com/@ugyfelbaratingatlan",
+    "messenger": "https://m.me/ugyfelbaratingatlan"
+  },
+  "elonyok": [
+    { "cim": "Fix 2% jutalék", "szoveg": "Előre tudod, mennyibe kerül. Nincs rejtett költség." },
+    { "cim": "Nincs kizárólagosság", "szoveg": "Nem kötünk gúzsba. Akkor maradsz velünk, ha elégedett vagy." },
+    { "cim": "Minden bank egy helyen", "szoveg": "Hitelügyintézés az összes nagy magyar banknál, akár kedvezményesebb kamattal." },
+    { "cim": "Támogatások intézése", "szoveg": "Wekerle Plusz, CSOK Plusz, babaváró: végigvisszük a papírmunkát." },
+    { "cim": "12 év Pápán", "szoveg": "Ismerjük a várost, az utcákat és az árakat." },
+    { "cim": "Díjmentes konzultáció", "szoveg": "Az első beszélgetés semmibe nem kerül, és semmire nem kötelez." }
+  ],
+  "hitelkozvetitoNyilatkozat": "ELLENŐRIZENDŐ: Ide kerül a hitelközvetítői státusz (független / függő közvetítő, MNB-nyilvántartási szám) és a reprezentatív THM. A pontos szöveget a bankpartneri szerződésekhez kell igazítani."
+}

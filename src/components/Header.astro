@@ -1,0 +1,64 @@
+---
+import site from '../data/site.json';
+const menu = [
+  { href: '/ingatlanok/', cim: 'Ingatlanok' },
+  { href: '/hitel/', cim: 'Hitelkalkulátor' },
+  { href: '/tamogatasok/', cim: 'Támogatások' },
+  { href: '/eladoknak/', cim: 'Eladóknak' },
+  { href: '/rolunk/', cim: 'Rólunk' },
+  { href: '/kapcsolat/', cim: 'Kapcsolat' },
+];
+const path = Astro.url.pathname;
+---
+<header class="fejlec">
+  <div class="wrap belso">
+    <a href="/" class="logo" aria-label={site.nev}>
+      <img src="/favicon.svg" alt="" width="40" height="40" />
+      <span><strong>Ügyfélbarát</strong><small>Ingatlan Iroda · Pápa</small></span>
+    </a>
+    <nav aria-label="Főmenü">
+      <input type="checkbox" id="menu-kapcsolo" class="rejtett" />
+      <label for="menu-kapcsolo" class="hamburger" aria-label="Menü"><span></span><span></span><span></span></label>
+      <ul>
+        {menu.map((m) => (
+          <li><a href={m.href} aria-current={path.startsWith(m.href) ? 'page' : undefined}>{m.cim}</a></li>
+        ))}
+        <li class="menu-cta"><a class="btn btn-fo" href="/visszahivas/">Visszahívást kérek</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="mobil-sav">
+  <a href={`tel:${site.telefonLink}`} class="btn btn-lila">Hívás</a>
+  <a href="/visszahivas/" class="btn btn-fo">Visszahívást kérek</a>
+</div>
+
+<style>
+  .fejlec { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--keret); }
+  .belso { display: flex; align-items: center; justify-content: space-between; min-height: 70px; gap: 16px; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--lila-sotet); }
+  .logo span { display: flex; flex-direction: column; line-height: 1.1; }
+  .logo strong { font-size: 1.2rem; }
+  .logo small { color: var(--halvany); font-size: .78rem; }
+  nav ul { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 4px; }
+  nav a:not(.btn) { text-decoration: none; color: var(--szoveg); padding: 10px 12px; border-radius: 8px; font-weight: 550; font-size: .97rem; }
+  nav a:not(.btn):hover, nav a[aria-current] { background: var(--lila-vilagos); color: var(--lila); }
+  .menu-cta { margin-left: 8px; }
+  .hamburger { display: none; }
+
+  .mobil-sav { display: none; }
+
+  @media (max-width: 980px) {
+    .hamburger { display: flex; flex-direction: column; gap: 5px; padding: 12px; cursor: pointer; margin: 0; }
+    .hamburger span { width: 26px; height: 3px; background: var(--lila-sotet); border-radius: 2px; }
+    nav ul { display: none; position: absolute; left: 0; right: 0; top: 70px; background: #fff; flex-direction: column; align-items: stretch; padding: 12px 20px 20px; border-bottom: 1px solid var(--keret); box-shadow: var(--arnyek); }
+    #menu-kapcsolo:checked ~ ul { display: flex; }
+    nav a:not(.btn) { display: block; padding: 14px 12px; }
+    .menu-cta { margin: 8px 0 0; }
+    .menu-cta .btn { width: 100%; }
+
+    .mobil-sav { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; position: fixed; bottom: 0; left: 0; right: 0; z-index: 60; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--keret); box-shadow: 0 -4px 16px rgba(0,0,0,.06); }
+    :global(body) { padding-bottom: 74px; }
+  }
+</style>

@@ -1,0 +1,108 @@
+---
+import LeadForm from './LeadForm.astro';
+interface Props { ar?: number; uj?: boolean }
+const { ar = 40_000_000, uj = false } = Astro.props;
+---
+<div class="kalk grid g2" data-kalk>
+  <div class="kartya">
+    <h3>Számold ki a havi törlesztőt</h3>
+    <div class="mezo">
+      <label for="k-ar">Ingatlan ára</label>
+      <div class="egyseg"><input id="k-ar" type="number" inputmode="numeric" min="1000000" step="500000" value={ar} data-ar /><span>Ft</span></div>
+    </div>
+    <div class="mezo">
+      <label for="k-oner">Önerő</label>
+      <div class="egyseg"><input id="k-oner" type="number" inputmode="numeric" min="0" step="500000" value={Math.round(ar * 0.2)} data-oner /><span>Ft</span></div>
+    </div>
+    <div class="sor2">
+      <div class="mezo">
+        <label for="k-konst">Konstrukció</label>
+        <select id="k-konst" data-kamat>
+          <option value="3" selected={uj}>Wekerle Plusz, új (fix 3%)</option>
+          <option value="5" selected={!uj}>Wekerle Plusz, használt (fix 5%)</option>
+          <option value="3">CSOK Plusz (fix 3%)</option>
+          <option value="6.5">Piaci lakáshitel (kb. 6,5%)*</option>
+        </select>
+      </div>
+      <div class="mezo">
+        <label for="k-ev">Futamidő</label>
+        <select id="k-ev" data-ev>
+          <option value="10">10 év</option><option value="15">15 év</option><option value="20">20 év</option>
+          <option value="25" selected>25 év</option><option value="30">30 év</option>
+        </select>
+      </div>
+    </div>
+    <div class="mezo">
+      <label for="k-jov">Háztartás nettó havi jövedelme (nem kötelező)</label>
+      <div class="egyseg"><input id="k-jov" type="number" inputmode="numeric" min="0" step="10000" placeholder="pl. 650000" data-jov /><span>Ft</span></div>
+    </div>
+  </div>
+  <div class="kartya eredmeny" aria-live="polite">
+    <p class="felirat">Becsült havi törlesztő</p>
+    <p class="nagy" data-havi>–</p>
+    <dl>
+      <div><dt>Hitelösszeg</dt><dd data-hitel>–</dd></div>
+      <div><dt>Teljes visszafizetés</dt><dd data-teljes>–</dd></div>
+      <div><dt>Ebből kamat</dt><dd data-kamatossz>–</dd></div>
+    </dl>
+    <p class="figy" data-jtm hidden></p>
+    <p class="figy" data-limit hidden></p>
+    <p class="apro">*Tájékoztató számítás annuitásos törlesztéssel, költségek és THM nélkül. A piaci kamat becslés, a pontos ajánlat banktól és ügyféltől függ. A jövedelemarányos törlesztési korlát (JTM) ellenőrizendő.</p>
+    <a href="#kalk-lead" class="btn btn-fo btn-blokk">Kérem a pontos banki ajánlatot</a>
+  </div>
+</div>
+<div class="kalk-lead">
+  <LeadForm id="kalk-lead" forras="hitelkalkulátor" cim="Megkeressük a legjobb bankot neked" gomb="Kérem a díjmentes hitelajánlatot" />
+</div>
+
+<style>
+  .egyseg { position: relative; }
+  .egyseg span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--halvany); }
+  .egyseg input { padding-right: 44px; }
+  .eredmeny { background: var(--lila); color: #fff; border: none; }
+  .felirat { margin: 0; opacity: .85; }
+  .nagy { font-size: clamp(2.2rem, 6vw, 3rem); font-weight: 800; margin: 0 0 12px; color: var(--kiemelo); }
+  dl { margin: 0 0 12px; }
+  dl div { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.18); padding: 8px 0; }
+  dd { margin: 0; font-weight: 700; }
+  .figy { background: rgba(255,255,255,.12); border-radius: 8px; padding: 8px 12px; font-size: .92rem; }
+  .apro { font-size: .8rem; opacity: .8; }
+  .kalk-lead { max-width: 560px; margin: 32px auto 0; }
+</style>
+
+<script>
+  const ft = (n: number) => new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 0 }).format(Math.round(n)) + ' Ft';
+  document.querySelectorAll<HTMLElement>('[data-kalk]').forEach((el) => {
+    const q = <T extends HTMLElement>(s: string) => el.querySelector<T>(s)!;
+    const arI = q<HTMLInputElement>('[data-ar]'), onerI = q<HTMLInputElement>('[data-oner]');
+    const kamatI = q<HTMLSelectElement>('[data-kamat]'), evI = q<HTMLSelectElement>('[data-ev]'), jovI = q<HTMLInputElement>('[data-jov]');
+    const reszletek = document.querySelector<HTMLInputElement>('#kalk-lead [data-reszletek]');
+    function calc() {
+      const ar = +arI.value || 0, oner = +onerI.value || 0, kamat = +kamatI.value, ev = +evI.value, jov = +jovI.value || 0;
+      const hitel = Math.max(ar - oner, 0);
+      const r = kamat / 100 / 12, n = ev * 12;
+      const havi = hitel > 0 ? (r ? (hitel * r) / (1 - Math.pow(1 + r, -n)) : hitel / n) : 0;
+      q('[data-havi]').textContent = ft(havi);
+      q('[data-hitel]').textContent = ft(hitel);
+      q('[data-teljes]').textContent = ft(havi * n);
+      q('[data-kamatossz]').textContent = ft(havi * n - hitel);
+      const jtm = q('[data-jtm]');
+      if (jov > 0) {
+        // MNB JTM-korlát (ellenőrizendő): ~50% / 60% a jövedelemtől függően, legalább 10 éves kamatfixálásnál
+        const korlat = jov >= 500000 ? 0.6 : 0.5;
+        const ok = havi <= jov * korlat;
+        jtm.hidden = false;
+        jtm.textContent = ok
+          ? `A törlesztő a jövedelmed ${Math.round((havi / jov) * 100)}%-a, ez jó eséllyel belefér a banki korlátba.`
+          : `A törlesztő a jövedelmed ${Math.round((havi / jov) * 100)}%-a, ez valószínűleg sok. Hosszabb futamidő, több önerő vagy adóstárs segíthet. Hívj, megnézzük!`;
+      } else jtm.hidden = true;
+      const limit = q('[data-limit]');
+      const wekerle = kamatI.selectedIndex <= 1;
+      limit.hidden = !(wekerle && (hitel > 50_000_000 || ev > 25));
+      limit.textContent = 'A Wekerle Plusz legfeljebb 50 millió Ft-ig és 25 évig kamattámogatott (ellenőrizendő).';
+      if (reszletek) reszletek.value = `Ár: ${ft(ar)}, önerő: ${ft(oner)}, hitel: ${ft(hitel)}, ${kamatI.selectedOptions[0].text}, ${ev} év, havi: ${ft(havi)}${jov ? `, jövedelem: ${ft(jov)}` : ''}`;
+    }
+    el.addEventListener('input', calc);
+    calc();
+  });
+</script>

@@ -1,0 +1,84 @@
+---
+import Base from '../../layouts/Base.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import Calculator from '../../components/Calculator.astro';
+import site from '../../data/site.json';
+import { getListings, type Listing } from '../../lib/listings';
+import { formatAr } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const listings = await getListings();
+  return listings.map((l) => ({ params: { id: l.id }, props: { l } }));
+}
+const { l } = Astro.props as { l: Listing };
+const adatok = [
+  ['Ár', formatAr(l)],
+  ['Típus', l.tipus],
+  ['Ügylet', l.ugylet],
+  ['Település', `${l.varos}${l.varosresz ? ', ' + l.varosresz : ''}`],
+  ['Alapterület', l.alapterulet && `${l.alapterulet} m²`],
+  ['Telek', l.telekterulet && `${l.telekterulet} m²`],
+  ['Szobák', l.szobak],
+  ['Állapot', l.allapot !== 'ismeretlen' && l.allapot],
+  ['Referens', l.referens],
+  ['Azonosító', l.id],
+].filter(([, v]) => v);
+const lakoingatlan = l.ugylet === 'eladó' && (l.tipus === 'lakás' || l.tipus === 'ház');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Offer',
+  name: l.cim,
+  price: l.ar,
+  priceCurrency: 'HUF',
+  availability: 'https://schema.org/InStock',
+  itemOffered: { '@type': l.tipus === 'ház' ? 'SingleFamilyResidence' : 'Accommodation', name: l.cim, floorSize: l.alapterulet && { '@type': 'QuantitativeValue', value: l.alapterulet, unitCode: 'MTK' } },
+};
+---
+<Base title={`${l.cim} – ${formatAr(l)}`} description={l.leiras.slice(0, 155)} image={l.kepek[0]} jsonLd={jsonLd}>
+  <section class="section">
+    <div class="wrap">
+      <p><a href="/ingatlanok/">← Vissza az ingatlanokhoz</a></p>
+      <div class="adatlap">
+        <div>
+          <div class="galeria">
+            {l.kepek.length
+              ? l.kepek.map((k, i) => <img src={k} alt={`${l.cim} – ${i + 1}. kép`} loading={i ? 'lazy' : 'eager'} />)
+              : <div class="helyorzo">Fotók hamarosan</div>}
+          </div>
+          <h1>{l.cim}</h1>
+          <p class="ar">{formatAr(l)}</p>
+          <dl class="adat-tabla">{adatok.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <h2>Leírás</h2>
+          <p class="leiras">{l.leiras}</p>
+        </div>
+        <aside>
+          <LeadForm id="ing-lead" forras={`adatlap: ${l.id}`} cim="Érdekel ez az ingatlan" gomb="Megnézném / visszahívást kérek" reszletek={`${l.id} – ${l.cim} – ${formatAr(l)}`} uzenet={false} />
+          <a class="btn btn-lila btn-blokk" style="margin-top:12px" href={`tel:${site.telefonLink}`}>Hívás: {site.telefon}</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+  {lakoingatlan && (
+    <section class="section alt">
+      <div class="wrap">
+        <h2>Mennyi lenne a havi törlesztő?</h2>
+        <p class="lead">{l.ujEpitesu ? 'Új építésű ingatlan, így a Wekerle Plusz fix 3%-os kamata vehető igénybe (ellenőrizendő).' : 'Használt ingatlannál a Wekerle Plusz fix 5%-os kamattal számolhat (ellenőrizendő).'} Jár rá más támogatás is? <a href="/tamogatas-kviz/">Nézd meg 30 mp alatt →</a></p>
+        <Calculator ar={l.ar} uj={l.ujEpitesu} />
+      </div>
+    </section>
+  )}
+</Base>
+<style>
+  .adatlap { display: grid; grid-template-columns: 1fr 380px; gap: 32px; align-items: start; }
+  aside { position: sticky; top: 90px; }
+  .galeria { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: var(--r); margin-bottom: 20px; }
+  .galeria img { scroll-snap-align: start; aspect-ratio: 3/2; object-fit: cover; width: 100%; }
+  .helyorzo { aspect-ratio: 3/2; background: var(--lila-vilagos); display: flex; align-items: center; justify-content: center; color: var(--lila-kozep); }
+  .ar { font-size: 1.8rem; font-weight: 800; color: var(--lila); }
+  .adat-tabla { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 24px; margin: 0 0 24px; }
+  .adat-tabla div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--keret); padding: 10px 0; }
+  .adat-tabla dt { color: var(--halvany); }
+  .adat-tabla dd { margin: 0; font-weight: 650; text-transform: capitalize; }
+  .leiras { white-space: pre-line; }
+  @media (max-width: 900px) { .adatlap { grid-template-columns: 1fr; } aside { position: static; } }
+</style>

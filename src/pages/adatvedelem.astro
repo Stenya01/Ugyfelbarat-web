@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import site from '../data/site.json';
+---
+<Base title="Adatkezelési tájékoztató">
+  <PageHero cim="Adatkezelési tájékoztató" />
+  <section class="section"><div class="wrap" style="max-width:760px">
+    <p class="ellenorizendo">ELLENŐRIZENDŐ: Ez csak váz. Élesítés előtt a teljes, GDPR-nak megfelelő tájékoztatót jogásszal vagy adatvédelmi szakemberrel kell elkészíttetni (adatkezelő adatai, célok, jogalap, megőrzési idő, adatfeldolgozók – pl. tárhely és űrlapkezelő –, érintetti jogok, panasz a NAIH-nál).</p>
+    <h2>Adatkezelő</h2>
+    <p>{site.nev}, {site.cim}, {site.email}</p>
+    <h2>Milyen adatokat kezelünk?</h2>
+    <p>Az űrlapokon megadott nevet, telefonszámot, e-mail-címet, és az ingatlanra vagy hitelre vonatkozó adatokat, kizárólag a kapcsolatfelvétel és a kért szolgáltatás érdekében.</p>
+    <h2>Meddig?</h2>
+    <p>[Kitöltendő]</p>
+    <h2>Jogaid</h2>
+    <p>[Kitöltendő]</p>
+  </div></section>
+</Base>
