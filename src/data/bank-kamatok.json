@@ -1,0 +1,15 @@
+{
+  "_megjegyzes": "Banki kamattábla a hitelkalkulátorhoz. A bankoknak nincs nyilvános kamat-API-juk, ezért ezt kézzel frissítjük (pl. hetente, vagy amikor a bank új kondíciós listát küld). Ha egy banknak nincs kitöltve a kamata (null), a kalkulátor nem mutatja. A 'frissitve' dátum megjelenik az oldalon. Kamat és THM %-ban, pl. 6.29. 'aktiv': false = elrejtve.",
+  "frissitve": "2026-12-10",
+  "piaciTartalek": 6.5,
+  "bankok": [
+    { "nev": "OTP Bank", "aktiv": true, "kamat": null, "thm": null, "kamatperiodus": "10 év fix", "wekerleThm": null, "megjegyzes": "" },
+    { "nev": "K&H Bank", "aktiv": true, "kamat": null, "thm": null, "kamatperiodus": "10 év fix", "wekerleThm": null, "megjegyzes": "" },
+    { "nev": "MBH Bank", "aktiv": true, "kamat": null, "thm": null, "kamatperiodus": "10 év fix", "wekerleThm": null, "megjegyzes": "" },
+    { "nev": "Erste Bank", "aktiv": true, "kamat": null, "thm": null, "kamatperiodus": "10 év fix", "wekerleThm": null, "megjegyzes": "" },
+    { "nev": "UniCredit Bank", "aktiv": true, "kamat": null, "thm": null, "kamatperiodus": "10 év fix", "wekerleThm": null, "megjegyzes": "" },
+    { "nev": "Raiffeisen Bank", "aktiv": true, "kamat": null, "thm": null, "kamatperiodus": "10 év fix", "wekerleThm": null, "megjegyzes": "" },
+    { "nev": "CIB Bank", "aktiv": true, "kamat": null, "thm": null, "kamatperiodus": "10 év fix", "wekerleThm": null, "megjegyzes": "" },
+    { "nev": "Gránit Bank", "aktiv": true, "kamat": null, "thm": null, "kamatperiodus": "10 év fix", "wekerleThm": null, "megjegyzes": "" }
+  ]
+}

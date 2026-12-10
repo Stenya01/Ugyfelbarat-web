@@ -1,9 +1,21 @@
 {
   "_megjegyzes": "MINTA értékelések. Élesítés előtt cseréld valódi (pl. Google) értékelésekre, kitalált vélemény nem mehet ki.",
-  "googleLink": "",
+  "googleLink": "https://g.page/r/CVl7J6bNK6qEEAE/review",
   "lista": [
-    { "nev": "Minta Anna", "szoveg": "Ide kerül egy valódi ügyfélvélemény. Pl.: a hitelt és a CSOK-ot is ők intézték, nekünk csak aláírni kellett.", "csillag": 5 },
-    { "nev": "Minta Péter", "szoveg": "Ide kerül egy valódi ügyfélvélemény. Pl.: két hét alatt eladták a lakásunkat, a 2% jutalék korrekt volt.", "csillag": 5 },
-    { "nev": "Minta Kata", "szoveg": "Ide kerül egy valódi ügyfélvélemény. Pl.: türelmesek voltak, minden kérdésre válaszoltak.", "csillag": 5 }
+    {
+      "nev": "Minta Anna",
+      "szoveg": "Ide kerül egy valódi ügyfélvélemény. Pl.: a hitelt és a CSOK-ot is ők intézték, nekünk csak aláírni kellett.",
+      "csillag": 5
+    },
+    {
+      "nev": "Minta Péter",
+      "szoveg": "Ide kerül egy valódi ügyfélvélemény. Pl.: két hét alatt eladták a lakásunkat, a 2% jutalék korrekt volt.",
+      "csillag": 5
+    },
+    {
+      "nev": "Minta Kata",
+      "szoveg": "Ide kerül egy valódi ügyfélvélemény. Pl.: türelmesek voltak, minden kérdésre válaszoltak.",
+      "csillag": 5
+    }
   ]
 }
