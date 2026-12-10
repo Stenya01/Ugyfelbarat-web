@@ -1,25 +1,143 @@
-<form class="kartya" name="ertekbecsles" method="POST" action="/koszonjuk/" data-netlify="true" netlify-honeypot="bot-field">
-  <h3>Ingyenes értékbecslést kérek</h3>
+---
+/**
+ * Személyes értékbecslés kérése. NEM számol automatikus értéket:
+ * a pontos érték csak helyszíni szemle után mondható meg (rejtett hibák, környezet, jogi helyzet).
+ * A mezők célja, hogy a kollégák felkészülten hívják vissza az eladót.
+ */
+const ev = new Date().getFullYear();
+---
+<form class="kartya ertek-urlap" name="ertekbecsles" method="POST" action="/koszonjuk/" data-netlify="true" netlify-honeypot="bot-field" data-ertek>
+  <h3>Személyes értékbecslést kérek</h3>
+  <div class="figyelem" role="note">
+    <strong>Fontos:</strong> az ingatlan értékét nem lehet pusztán adatokból pontosan megmondani. A rejtett hibák (nedvesedés, szerkezeti repedés, elavult vezetékek), a környezet és a jogi helyzet csak <strong>személyes szemlén</strong> derülnek ki. Az itt megadott adatok alapján felkészülten hívunk vissza, és egyeztetünk egy díjmentes helyszíni bejárást.
+  </div>
   <input type="hidden" name="form-name" value="ertekbecsles" />
   <input type="hidden" name="forras" value="értékbecslés" />
   <p class="rejtett"><label>Ne töltsd ki: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
-  <div class="sor2">
-    <div class="mezo"><label for="e-tipus">Ingatlan típusa</label>
-      <select id="e-tipus" name="tipus"><option>Lakás</option><option>Családi ház</option><option>Ikerház / sorház</option><option>Telek</option><option>Egyéb</option></select></div>
-    <div class="mezo"><label for="e-allapot">Állapot</label>
-      <select id="e-allapot" name="allapot"><option>Új / újszerű</option><option>Felújított</option><option>Jó</option><option>Felújítandó</option></select></div>
-  </div>
-  <div class="mezo"><label for="e-cim">Település, utca</label><input id="e-cim" name="cim" required placeholder="Pápa, ..." /></div>
-  <div class="sor2">
-    <div class="mezo"><label for="e-m2">Alapterület (m²)</label><input id="e-m2" name="alapterulet" type="number" inputmode="numeric" /></div>
-    <div class="mezo"><label for="e-szoba">Szobák</label><input id="e-szoba" name="szobak" type="number" inputmode="numeric" /></div>
-  </div>
-  <div class="mezo"><label for="e-nev">Neved</label><input id="e-nev" name="nev" autocomplete="name" required /></div>
-  <div class="sor2">
-    <div class="mezo"><label for="e-tel">Telefonszám</label><input id="e-tel" name="telefon" type="tel" autocomplete="tel" required /></div>
-    <div class="mezo"><label for="e-email">E-mail (nem kötelező)</label><input id="e-email" name="email" type="email" autocomplete="email" /></div>
-  </div>
-  <div class="mezo"><label for="e-megj">Megjegyzés</label><textarea id="e-megj" name="uzenet" rows="3" placeholder="Mikor szeretnéd eladni? Van rajta hitel?"></textarea></div>
+
+  <fieldset>
+    <legend>1. Az ingatlan</legend>
+    <div class="sor2">
+      <div class="mezo"><label for="e-tipus">Típus</label>
+        <select id="e-tipus" name="tipus" data-tipus>
+          <option value="lakas">Lakás (társasházi)</option>
+          <option value="haz">Családi ház</option>
+          <option value="iker">Ikerház / sorház</option>
+          <option value="telek">Építési telek</option>
+          <option value="nyaralo">Hétvégi ház / zártkert</option>
+          <option value="uzleti">Üzlet / iroda / egyéb</option>
+        </select></div>
+      <div class="mezo"><label for="e-cim">Település, utca</label><input id="e-cim" name="cim" required placeholder="Pápa, ..." /></div>
+    </div>
+    <div class="sor2">
+      <div class="mezo" data-nem="telek"><label for="e-m2">Lakóterület (m²)</label><input id="e-m2" name="alapterulet" type="number" inputmode="numeric" min="5" /></div>
+      <div class="mezo" data-csak="haz iker telek nyaralo"><label for="e-telek">Telek (m²)</label><input id="e-telek" name="telekterulet" type="number" inputmode="numeric" /></div>
+      <div class="mezo" data-nem="telek uzleti"><label for="e-szoba">Szobák</label>
+        <select id="e-szoba" name="szobak"><option value="">–</option><option>1</option><option>1 + fél</option><option>2</option><option>2 + fél</option><option>3</option><option>4</option><option>5 vagy több</option></select></div>
+    </div>
+  </fieldset>
+
+  <fieldset data-nem="telek">
+    <legend>2. Épület és állapot</legend>
+    <div class="sor2">
+      <div class="mezo"><label for="e-epult">Építés éve (kb.)</label>
+        <select id="e-epult" name="epites_eve">
+          <option value="">Nem tudom</option><option>1950 előtt</option><option>1950–1979</option><option>1980–1999</option><option>2000–2011</option><option>2012–{ev - 5}</option><option>{ev - 4} vagy újabb</option><option>Most épül / új</option>
+        </select></div>
+      <div class="mezo"><label for="e-szerk">Falazat / szerkezet</label>
+        <select id="e-szerk" name="szerkezet">
+          <option value="">Nem tudom</option><option>Tégla</option><option>Panel</option><option>Vályog / vegyes falazat</option><option>Kő</option><option>Könnyűszerkezetes / fa</option><option>Ytong / zsalukő</option>
+        </select></div>
+    </div>
+    <div class="sor2">
+      <div class="mezo"><label for="e-allapot">Összkép</label>
+        <select id="e-allapot" name="allapot">
+          <option>Új / újszerű</option><option>Felújított (10 éven belül)</option><option>Jó, lakható, felújítás nélkül</option><option>Részben felújítandó</option><option>Teljesen felújítandó</option><option>Bontandó</option>
+        </select></div>
+      <div class="mezo"><label for="e-futes">Fűtés</label>
+        <select id="e-futes" name="futes">
+          <option value="">–</option><option>Gázkazán (cirkó / kondenzációs)</option><option>Gázkonvektor</option><option>Távfűtés</option><option>Hőszivattyú</option><option>Vegyes tüzelés / fa</option><option>Elektromos</option><option>Egyéb</option>
+        </select></div>
+    </div>
+    <div class="mezo">
+      <span class="felirat">Mit újítottak fel az elmúlt 15 évben?</span>
+      <div class="pipak">
+        {['Tető', 'Nyílászárók', 'Villanyhálózat', 'Víz- és csatornahálózat', 'Fűtésrendszer', 'Szigetelés (homlokzat)', 'Fürdőszoba', 'Konyha', 'Burkolatok', 'Napelem'].map((f) => (
+          <label class="jelolo"><input type="checkbox" name="felujitva" value={f} /> {f}</label>
+        ))}
+      </div>
+    </div>
+    <div class="mezo">
+      <span class="felirat">Ismert problémák (nyugodtan jelöld, a szemlén úgyis kiderül, és az ár szempontjából jobb előre tudni)</span>
+      <div class="pipak">
+        {['Nedvesedés / salétrom', 'Repedések a falon', 'Beázás volt', 'Régi (alumínium) vezetékek', 'Azbeszt / palatető', 'Nincs még használatbavételi engedély', 'Nem tudok róla'].map((f) => (
+          <label class="jelolo"><input type="checkbox" name="problemak" value={f} /> {f}</label>
+        ))}
+      </div>
+    </div>
+    <div class="sor2" data-csak="lakas">
+      <div class="mezo"><label for="e-emelet">Emelet</label>
+        <select id="e-emelet" name="emelet"><option value="">–</option><option>Földszint</option><option>Magasföldszint</option><option>1–2. emelet</option><option>3–4. emelet</option><option>5. emelet vagy feljebb</option><option>Tetőtér</option></select></div>
+      <div class="mezo"><label for="e-lift">Lift</label>
+        <select id="e-lift" name="lift"><option value="">–</option><option>Van</option><option>Nincs</option></select></div>
+      <div class="mezo"><label for="e-kozos">Közös költség (Ft/hó)</label><input id="e-kozos" name="kozos_koltseg" type="number" inputmode="numeric" /></div>
+    </div>
+    <div class="sor2">
+      <div class="mezo"><label for="e-park">Parkolás</label>
+        <select id="e-park" name="parkolas"><option value="">–</option><option>Garázs</option><option>Udvari beálló</option><option>Teremgarázs / zárt parkoló</option><option>Utcán</option></select></div>
+      <div class="mezo"><label for="e-energ">Energetikai tanúsítvány</label>
+        <select id="e-energ" name="energetika"><option value="">Nincs / nem tudom</option><option>AA++ – AA</option><option>BB – CC</option><option>DD – FF</option><option>GG – JJ</option></select></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>3. Jogi helyzet és szándék</legend>
+    <div class="sor2">
+      <div class="mezo"><label for="e-teher">Tehermentes?</label>
+        <select id="e-teher" name="tehermentes"><option value="">–</option><option>Igen, tehermentes</option><option>Van rajta jelzálog (hitel)</option><option>Haszonélvezeti jog van rajta</option><option>Egyéb bejegyzés / nem tudom</option></select></div>
+      <div class="mezo"><label for="e-tulaj">Tulajdon</label>
+        <select id="e-tulaj" name="tulajdon"><option value="">–</option><option>1 tulajdonos</option><option>Több tulajdonos, egyetértünk</option><option>Öröklés folyamatban</option></select></div>
+    </div>
+    <div class="sor2">
+      <div class="mezo"><label for="e-mikor">Mikor adnád el?</label>
+        <select id="e-mikor" name="mikor"><option>Csak kíváncsi vagyok az értékére</option><option>3 hónapon belül</option><option>3–12 hónapon belül</option><option>Cserélnék (vennék is)</option></select></div>
+      <div class="mezo"><label for="e-elk">Van elképzelt árad? (nem kötelező)</label><input id="e-elk" name="elkepzelt_ar" placeholder="pl. 45 M Ft" /></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>4. Elérhetőség</legend>
+    <div class="mezo"><label for="e-nev">Neved</label><input id="e-nev" name="nev" autocomplete="name" required /></div>
+    <div class="sor2">
+      <div class="mezo"><label for="e-tel">Telefonszám</label><input id="e-tel" name="telefon" type="tel" autocomplete="tel" required /></div>
+      <div class="mezo"><label for="e-email">E-mail (nem kötelező)</label><input id="e-email" name="email" type="email" autocomplete="email" /></div>
+    </div>
+    <div class="mezo"><label for="e-megj">Megjegyzés</label><textarea id="e-megj" name="uzenet" rows="3" placeholder="Bármi, amit fontosnak tartasz: kilátás, szomszédság, extra (pince, medence)…"></textarea></div>
+  </fieldset>
   <div class="mezo"><label class="jelolo"><input type="checkbox" name="hozzajarulas" value="igen" required /><span>Elolvastam az <a href="/adatvedelem/" target="_blank">adatkezelési tájékoztatót</a>, és hozzájárulok a kapcsolatfelvételhez.</span></label></div>
-  <button class="btn btn-fo btn-blokk" type="submit">Kérem az ingyenes értékbecslést</button>
+  <button class="btn btn-fo btn-blokk" type="submit">Kérem a díjmentes személyes értékbecslést</button>
+  <p class="apro">Az értékbecslés díjmentes és semmire nem kötelez. Az irányár a helyszíni szemle és a pápai összehasonlító eladások alapján készül, nem hivatalos (banki) értékbecslés.</p>
 </form>
+
+<style>
+  .ertek-urlap fieldset { border: 0; border-top: 1px solid var(--keret); padding: 16px 0 4px; margin: 0; }
+  .ertek-urlap legend { font-weight: 750; color: var(--lila-sotet); padding: 0 8px 0 0; }
+  .figyelem { background: #fff7e6; border-left: 4px solid var(--kiemelo-sotet); border-radius: 8px; padding: 12px 14px; font-size: .93rem; margin-bottom: 16px; }
+  .felirat { display: block; font-weight: 600; font-size: .95rem; margin-bottom: 6px; }
+  .pipak { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px 12px; }
+  .apro { font-size: .82rem; color: var(--halvany); margin: 10px 0 0; }
+  [data-rejtve] { display: none !important; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-ertek]').forEach((f) => {
+    const tipus = f.querySelector<HTMLSelectElement>('[data-tipus]')!;
+    const frissit = () => {
+      const t = tipus.value;
+      f.querySelectorAll<HTMLElement>('[data-csak]').forEach((el) => el.toggleAttribute('data-rejtve', !el.dataset.csak!.split(' ').includes(t)));
+      f.querySelectorAll<HTMLElement>('[data-nem]').forEach((el) => el.toggleAttribute('data-rejtve', el.dataset.nem!.split(' ').includes(t)));
+    };
+    tipus.addEventListener('change', frissit);
+    frissit();
+  });
+</script>

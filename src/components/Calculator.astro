@@ -1,9 +1,13 @@
 ---
 import LeadForm from './LeadForm.astro';
+import kamatok from '../data/bank-kamatok.json';
 interface Props { ar?: number; uj?: boolean }
 const { ar = 40_000_000, uj = false } = Astro.props;
+const bankok = kamatok.bankok.filter((b) => b.aktiv && typeof b.kamat === 'number');
+const legjobb = bankok.length ? Math.min(...bankok.map((b) => b.kamat as number)) : kamatok.piaciTartalek;
+const frissitve = new Date(kamatok.frissitve).toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' });
 ---
-<div class="kalk grid g2" data-kalk>
+<div class="kalk grid g2" data-kalk data-bankok={JSON.stringify(bankok)}>
   <div class="kartya">
     <h3>Számold ki a havi törlesztőt</h3>
     <div class="mezo">
@@ -21,7 +25,7 @@ const { ar = 40_000_000, uj = false } = Astro.props;
           <option value="3" selected={uj}>Wekerle Plusz, új (fix 3%)</option>
           <option value="5" selected={!uj}>Wekerle Plusz, használt (fix 5%)</option>
           <option value="3">CSOK Plusz (fix 3%)</option>
-          <option value="6.5">Piaci lakáshitel (kb. 6,5%)*</option>
+          <option value={legjobb} data-piaci>{bankok.length ? `Piaci lakáshitel (legjobb: ${legjobb.toLocaleString("hu-HU")}%)` : `Piaci lakáshitel (kb. ${legjobb.toLocaleString("hu-HU")}%)*`}</option>
         </select>
       </div>
       <div class="mezo">
@@ -47,9 +51,24 @@ const { ar = 40_000_000, uj = false } = Astro.props;
     </dl>
     <p class="figy" data-jtm hidden></p>
     <p class="figy" data-limit hidden></p>
-    <p class="apro">*Tájékoztató számítás annuitásos törlesztéssel, költségek és THM nélkül. A piaci kamat becslés, a pontos ajánlat banktól és ügyféltől függ. A jövedelemarányos törlesztési korlát (JTM) ellenőrizendő.</p>
+    <p class="apro">*Tájékoztató számítás annuitásos törlesztéssel, díjak nélkül. A pontos ajánlat banktól, jövedelemtől és ingatlantól függ. A jövedelemarányos törlesztési korlát (JTM) ellenőrizendő.</p>
     <a href="#kalk-lead" class="btn btn-fo btn-blokk">Kérem a pontos banki ajánlatot</a>
   </div>
+</div>
+<div class="kartya bank-tabla" data-banktabla>
+  <h3>Bankok összehasonlítása</h3>
+  <p class="frissites">Kamatok frissítve: <strong>{frissitve}</strong> A bankok kondíciói gyakran változnak, a végleges ajánlatot mindig a bank adja.</p>
+  <p class="wekerle-info" data-wekerleinfo hidden>A Wekerle Plusz és a CSOK Plusz kamata minden banknál ugyanaz (állami program), a különbség a díjakban és a THM-ben van. Ezt a díjmentes összehasonlításnál nézzük meg neked.</p>
+  {bankok.length ? (
+    <div class="tabla-gorgeto">
+      <table>
+        <thead><tr><th>Bank</th><th>Kamat</th><th>THM</th><th>Havi</th></tr></thead>
+        <tbody data-banksorok></tbody>
+      </table>
+    </div>
+  ) : (
+    <p class="nincs-adat">A partnerbankjaink aktuális kamatait hamarosan itt találod. Addig kérd a díjmentes összehasonlítást: munkaidőben 1 órán belül visszahívunk a legfrissebb ajánlatokkal.</p>
+  )}
 </div>
 <div class="kalk-lead">
   <LeadForm id="kalk-lead" forras="hitelkalkulátor" cim="Megkeressük a legjobb bankot neked" gomb="Kérem a díjmentes hitelajánlatot" />
@@ -68,6 +87,13 @@ const { ar = 40_000_000, uj = false } = Astro.props;
   .figy { background: rgba(255,255,255,.12); border-radius: 8px; padding: 8px 12px; font-size: .92rem; }
   .apro { font-size: .8rem; opacity: .8; }
   .kalk-lead { max-width: 560px; margin: 32px auto 0; }
+  .bank-tabla { margin-top: 24px; }
+  .frissites, .nincs-adat, .wekerle-info { color: var(--halvany); font-size: .93rem; }
+  .tabla-gorgeto { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--keret); }
+  th { font-size: .85rem; color: var(--halvany); font-weight: 600; }
+  td:last-child { font-weight: 700; color: var(--lila); }
 </style>
 
 <script>
@@ -100,6 +126,24 @@ const { ar = 40_000_000, uj = false } = Astro.props;
       const wekerle = kamatI.selectedIndex <= 1;
       limit.hidden = !(wekerle && (hitel > 50_000_000 || ev > 25));
       limit.textContent = 'A Wekerle Plusz legfeljebb 50 millió Ft-ig és 25 évig kamattámogatott (ellenőrizendő).';
+      const bankok: { nev: string; kamat: number; thm: number | null; kamatperiodus: string; wekerleThm: number | null; megjegyzes: string }[] = JSON.parse(el.dataset.bankok || '[]');
+      const allami = !kamatI.selectedOptions[0].hasAttribute('data-piaci');
+      const info = document.querySelector<HTMLElement>('[data-wekerleinfo]');
+      if (info) info.hidden = !allami;
+      const sorok = document.querySelector('[data-banksorok]');
+      if (sorok) {
+        const pct = (n: number | null) => (n == null ? '–' : n.toLocaleString('hu-HU') + '%');
+        sorok.innerHTML = bankok
+          .map((b) => {
+            const k = allami ? kamat : b.kamat;
+            const rr = k / 100 / 12;
+            const h = hitel > 0 ? (hitel * rr) / (1 - Math.pow(1 + rr, -n)) : 0;
+            return { b, k, h, thm: allami ? b.wekerleThm : b.thm };
+          })
+          .sort((x, y) => x.h - y.h)
+          .map(({ b, k, h, thm }) => `<tr><td>${b.nev}${!allami && b.kamatperiodus ? `<br><small>${b.kamatperiodus}</small>` : ''}${b.megjegyzes ? `<br><small>${b.megjegyzes}</small>` : ''}</td><td>${pct(k)}</td><td>${pct(thm)}</td><td>${ft(h)}</td></tr>`)
+          .join('');
+      }
       if (reszletek) reszletek.value = `Ár: ${ft(ar)}, önerő: ${ft(oner)}, hitel: ${ft(hitel)}, ${kamatI.selectedOptions[0].text}, ${ev} év, havi: ${ft(havi)}${jov ? `, jövedelem: ${ft(jov)}` : ''}`;
     }
     el.addEventListener('input', calc);

@@ -3,14 +3,15 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import ValuationForm from '../components/ValuationForm.astro';
 ---
-<Base title="Mennyit ér az ingatlanom? Ingyenes értékbecslés Pápán" description="Tudd meg díjmentesen, mennyit ér a lakásod vagy házad Pápán és környékén. Helyi, 12 éves piaci tapasztalat alapján.">
-  <PageHero cim="Mennyit ér az ingatlanom?" alcim="Díjmentes, kötelezettség nélküli értékbecslés a pápai piac ismeretében. Általában 1–2 munkanapon belül jelentkezünk." />
+<Base title="Mennyit ér az ingatlanom? Személyes értékbecslés Pápán" description="Díjmentes, személyes értékbecslés Pápán és környékén: helyszíni szemle és valós pápai eladási árak alapján, 12 év helyi tapasztalattal.">
+  <PageHero cim="Mennyit ér az ingatlanom?" alcim="Online kalkulátor nem látja a nedves falat vagy a régi vezetékeket. Mi megnézzük személyesen, díjmentesen, és reális irányárat mondunk a pápai eladások alapján." />
   <section class="section">
-    <div class="wrap grid g2">
+    <div class="wrap ertek-racs">
       <ValuationForm />
       <div>
         <h2>Miért kérj tőlünk?</h2>
         <ul class="pipa">
+          <li><strong>Helyszíni szemle:</strong> megnézzük, amit egy online kalkulátor nem lát (szerkezet, nedvesség, gépészet, környék).</li>
           <li><strong>Valódi pápai eladási árak</strong> alapján becslünk, nem hirdetési árakból.</li>
           <li><strong>Fix 2% jutalék</strong>, ha velünk adod el. Nincs meglepetés.</li>
           <li><strong>Nincs kizárólagosság</strong>, nem kötünk gúzsba.</li>
@@ -24,4 +25,6 @@ import ValuationForm from '../components/ValuationForm.astro';
   .pipa { list-style: none; padding: 0; }
   .pipa li { padding: 10px 0 10px 34px; position: relative; border-bottom: 1px solid var(--keret); }
   .pipa li::before { content: '✓'; position: absolute; left: 0; top: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--lila); color: #fff; display: flex; align-items: center; justify-content: center; font-size: .8rem; }
+  .ertek-racs { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  @media (max-width: 900px) { .ertek-racs { grid-template-columns: 1fr; } }
 </style>

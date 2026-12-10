@@ -5,14 +5,21 @@ import Team from '../components/Team.astro';
 import Reviews from '../components/Reviews.astro';
 import site from '../data/site.json';
 // YouTube videók: ide írd a videók azonosítóját (a link végén lévő kód, pl. youtube.com/shorts/ABC123 → "ABC123").
-const videok: string[] = [];
+const videok: string[] = ['WvwDTuqho9Q', 'IM_EiWXi3lA'];
 ---
 <Base title="Rólunk – 12 éve Pápán" description="Családias pápai ingatlaniroda 12 év tapasztalattal: ingatlan, hitelügyintézés és támogatások egy helyen.">
   <PageHero cim={`${site.evekSzama} éve segítünk pápai családoknak`} alcim="Családias iroda vagyunk a Fő téren. Nálunk ugyanaz az ember segít az ingatlan megtalálásában, a hitelben és a támogatásban." />
   <section class="section">
     <div class="wrap" style="max-width:760px">
       <h2>A történetünk</h2>
-      <p>Ide kerül az iroda története: hogyan indult, mi a célotok, miért „Ügyfélbarát”. 3–5 rövid bekezdés, személyesen, első személyben. (Szerkeszthető: src/pages/rolunk.astro)</p>
+      <p>Az Ügyfélbarát Ingatlan Iroda többéves tapasztalattal és helyismerettel áll ügyfelei rendelkezésére Pápán, Veszprémben, Győrben és környékükön. Filozófiánk alapja a bizalom, az őszinte kommunikáció és az ügyfélközpontú megközelítés.</p>
+      <ul>
+        <li>Helyi szakértelem Pápán, Veszprémben és Győrben</li>
+        <li>Széles ingatlankínálat</li>
+        <li>Teljes körű ügyintézés az értékesítéstől a hitelen át a biztosításig</li>
+      </ul>
+      <p>Bízd ránk az ingatlanügyeidet, és gyors, hatékony, stresszmentes megoldást kapsz.</p>
+      <p class="ellenorizendo">Ide kerülhet a személyes történet (hogyan indult az iroda, miért „Ügyfélbarát”). Szerkeszthető: src/pages/rolunk.astro</p>
     </div>
   </section>
   <section class="section alt"><div class="wrap"><h2 class="center">A csapat</h2><div style="margin-top:24px"><Team /></div></div></section>
@@ -20,7 +27,7 @@ const videok: string[] = [];
     <div class="wrap">
       <h2 class="center">Videóink</h2>
       {videok.length
-        ? <div class="grid g3">{videok.map((v) => <iframe src={`https://www.youtube-nocookie.com/embed/${v}`} title="YouTube videó" loading="lazy" allowfullscreen style="width:100%;aspect-ratio:9/16;border:0;border-radius:14px"></iframe>)}</div>
+        ? <div class="grid g3">{videok.map((v) => <iframe src={`https://www.youtube-nocookie.com/embed/${v}`} title="YouTube videó" loading="lazy" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:14px"></iframe>)}</div>
         : <p class="center"><a class="btn btn-kontur" href={site.kozossegi.youtube} rel="noopener">Nézd meg a YouTube-csatornánkat →</a></p>}
     </div>
   </section>
