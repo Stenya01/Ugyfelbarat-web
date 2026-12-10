@@ -1,0 +1,23 @@
+---
+import team from '../data/team.json';
+const monogram = (n: string) => n.split(' ').map((s) => s[0]).join('').slice(0, 2);
+---
+<div class="grid g3">
+  {team.map((t) => (
+    <div class="kartya tag">
+      {t.foto
+        ? <img src={t.foto} alt={t.nev} width="160" height="160" loading="lazy" />
+        : <div class="foto-helye" aria-label="Fotó helye">{monogram(t.nev)}</div>}
+      <h3>{t.nev}</h3>
+      <p class="szerep">{t.szerep}</p>
+      <p>{t.bemutatkozas}</p>
+      {t.telefon && <a href={`tel:${t.telefon.replace(/\s/g, '')}`}>{t.telefon}</a>}
+    </div>
+  ))}
+</div>
+<style>
+  .tag { text-align: center; }
+  .tag img, .foto-helye { width: 140px; height: 140px; border-radius: 50%; margin: 0 auto 14px; object-fit: cover; }
+  .foto-helye { display: flex; align-items: center; justify-content: center; background: var(--lila-vilagos); color: var(--lila); font-size: 2.4rem; font-weight: 800; border: 3px dashed var(--lila-kozep); }
+  .szerep { color: var(--lila); font-weight: 600; margin-bottom: 8px; }
+</style>

@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { getCollection } from 'astro:content';
+const lista = (await getCollection('tamogatasok')).sort((a, b) => a.data.sorrend - b.data.sorrend);
+---
+<Base title="Lakástámogatások 2026 – Wekerle Plusz, CSOK Plusz, babaváró" description="Az aktuális lakásvásárlási támogatások érthetően, Pápáról. Segítünk igénybe venni őket, díjmentesen.">
+  <PageHero cim="Lakástámogatások érthetően" alcim="Végigintézzük a hitellel együtt. Nem tudod, melyik jár? Töltsd ki a kvízt.">
+    <a href="/tamogatas-kviz/" class="btn btn-fo">Milyen támogatás jár nekem? →</a>
+  </PageHero>
+  <section class="section">
+    <div class="wrap grid g2">
+      {lista.map((t) => (
+        <a href={`/tamogatasok/${t.id}/`} class="kartya" style="text-decoration:none;color:inherit">
+          <span class="cimke">{t.data.kiemeles}</span>
+          <h2 style="margin-top:12px;font-size:1.4rem">{t.data.cim}</h2>
+          <p>{t.data.rovid}</p>
+          <small style="color:var(--halvany)">Utoljára frissítve: {t.data.frissitve}{!t.data.ellenorizve && ' · ellenőrzés alatt'}</small>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,12 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# A régi Webrakéta-oldal hirdetés-linkjeit ide lehet átirányítani, ha megvan a formátumuk.
+# [[redirects]]
+#   from = "/ingatlan/:id"
+#   to = "/ingatlanok/:id/"
+#   status = 301

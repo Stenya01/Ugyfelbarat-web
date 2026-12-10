@@ -1,0 +1,25 @@
+<form class="kartya" name="ertekbecsles" method="POST" action="/koszonjuk/" data-netlify="true" netlify-honeypot="bot-field">
+  <h3>Ingyenes értékbecslést kérek</h3>
+  <input type="hidden" name="form-name" value="ertekbecsles" />
+  <input type="hidden" name="forras" value="értékbecslés" />
+  <p class="rejtett"><label>Ne töltsd ki: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+  <div class="sor2">
+    <div class="mezo"><label for="e-tipus">Ingatlan típusa</label>
+      <select id="e-tipus" name="tipus"><option>Lakás</option><option>Családi ház</option><option>Ikerház / sorház</option><option>Telek</option><option>Egyéb</option></select></div>
+    <div class="mezo"><label for="e-allapot">Állapot</label>
+      <select id="e-allapot" name="allapot"><option>Új / újszerű</option><option>Felújított</option><option>Jó</option><option>Felújítandó</option></select></div>
+  </div>
+  <div class="mezo"><label for="e-cim">Település, utca</label><input id="e-cim" name="cim" required placeholder="Pápa, ..." /></div>
+  <div class="sor2">
+    <div class="mezo"><label for="e-m2">Alapterület (m²)</label><input id="e-m2" name="alapterulet" type="number" inputmode="numeric" /></div>
+    <div class="mezo"><label for="e-szoba">Szobák</label><input id="e-szoba" name="szobak" type="number" inputmode="numeric" /></div>
+  </div>
+  <div class="mezo"><label for="e-nev">Neved</label><input id="e-nev" name="nev" autocomplete="name" required /></div>
+  <div class="sor2">
+    <div class="mezo"><label for="e-tel">Telefonszám</label><input id="e-tel" name="telefon" type="tel" autocomplete="tel" required /></div>
+    <div class="mezo"><label for="e-email">E-mail (nem kötelező)</label><input id="e-email" name="email" type="email" autocomplete="email" /></div>
+  </div>
+  <div class="mezo"><label for="e-megj">Megjegyzés</label><textarea id="e-megj" name="uzenet" rows="3" placeholder="Mikor szeretnéd eladni? Van rajta hitel?"></textarea></div>
+  <div class="mezo"><label class="jelolo"><input type="checkbox" name="hozzajarulas" value="igen" required /><span>Elolvastam az <a href="/adatvedelem/" target="_blank">adatkezelési tájékoztatót</a>, és hozzájárulok a kapcsolatfelvételhez.</span></label></div>
+  <button class="btn btn-fo btn-blokk" type="submit">Kérem az ingyenes értékbecslést</button>
+</form>

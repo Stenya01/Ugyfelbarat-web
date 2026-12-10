@@ -1,0 +1,71 @@
+---
+/**
+ * Egységes ajánlatkérő űrlap. Minden lead egy helyre fut be (Netlify Forms → e-mail),
+ * a „forras” mező mutatja, honnan jött (kalkulátor, kvíz, adatlap stb.).
+ * A „reszletek” mezőt a kalkulátor / kvíz tölti ki automatikusan.
+ */
+interface Props {
+  forras: string;
+  cim?: string;
+  gomb?: string;
+  uzenet?: boolean;
+  reszletek?: string;
+  id?: string;
+}
+const { forras, cim = 'Visszahívunk, díjmentesen', gomb = 'Kérem a visszahívást', uzenet = true, reszletek = '', id = 'lead' } = Astro.props;
+---
+<form
+  class="lead-urlap kartya"
+  name="ajanlatkeres"
+  method="POST"
+  action="/koszonjuk/"
+  data-netlify="true"
+  netlify-honeypot="bot-field"
+  id={id}
+>
+  {cim && <h3>{cim}</h3>}
+  <input type="hidden" name="form-name" value="ajanlatkeres" />
+  <input type="hidden" name="forras" value={forras} />
+  <input type="hidden" name="reszletek" value={reszletek} data-reszletek />
+  <p class="rejtett"><label>Ne töltsd ki: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+  <div class="mezo">
+    <label for={`${id}-nev`}>Neved</label>
+    <input id={`${id}-nev`} name="nev" autocomplete="name" required />
+  </div>
+  <div class="sor2">
+    <div class="mezo">
+      <label for={`${id}-tel`}>Telefonszám</label>
+      <input id={`${id}-tel`} name="telefon" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+36 30 123 4567" />
+    </div>
+    <div class="mezo">
+      <label for={`${id}-ido`}>Mikor hívhatunk?</label>
+      <select id={`${id}-ido`} name="idopont">
+        <option>Bármikor</option>
+        <option>Délelőtt</option>
+        <option>Délután</option>
+        <option>17 óra után</option>
+      </select>
+    </div>
+  </div>
+  <div class="mezo">
+    <label for={`${id}-email`}>E-mail (nem kötelező)</label>
+    <input id={`${id}-email`} name="email" type="email" autocomplete="email" />
+  </div>
+  {uzenet && (
+    <div class="mezo">
+      <label for={`${id}-uzenet`}>Miben segíthetünk? (nem kötelező)</label>
+      <textarea id={`${id}-uzenet`} name="uzenet" rows="3"></textarea>
+    </div>
+  )}
+  <div class="mezo">
+    <label class="jelolo">
+      <input type="checkbox" name="hozzajarulas" value="igen" required />
+      <span>Elolvastam az <a href="/adatvedelem/" target="_blank">adatkezelési tájékoztatót</a>, és hozzájárulok, hogy a megadott adataimmal felvegyék velem a kapcsolatot.</span>
+    </label>
+  </div>
+  <button class="btn btn-fo btn-blokk" type="submit">{gomb}</button>
+  <p class="apro">Munkaidőben általában 1 órán belül visszahívunk.</p>
+</form>
+<style>
+  .apro { font-size: .85rem; color: var(--halvany); margin: 10px 0 0; text-align: center; }
+</style>

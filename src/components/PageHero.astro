@@ -1,0 +1,15 @@
+---
+interface Props { cim: string; alcim?: string }
+const { cim, alcim } = Astro.props;
+---
+<section class="ph">
+  <div class="wrap">
+    <h1>{cim}</h1>
+    {alcim && <p class="lead">{alcim}</p>}
+    <slot />
+  </div>
+</section>
+<style>
+  .ph { background: linear-gradient(135deg, var(--lila-vilagos), #fff); padding: 48px 0 36px; border-bottom: 1px solid var(--keret); }
+  .ph h1 { margin-bottom: .3em; }
+</style>

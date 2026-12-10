@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { getCollection, render } from 'astro:content';
+export async function getStaticPaths() {
+  const lista = await getCollection('tamogatasok');
+  return lista.map((t) => ({ params: { id: t.id }, props: { t } }));
+}
+const { t } = Astro.props;
+const { Content } = await render(t);
+---
+<Base title={`${t.data.cim} – feltételek és ügyintézés Pápán`} description={t.data.rovid}>
+  <PageHero cim={t.data.cim} alcim={t.data.rovid}>
+    <span class="cimke sarga">{t.data.kiemeles}</span>
+  </PageHero>
+  <section class="section">
+    <div class="wrap tam-lap">
+      <article>
+        {!t.data.ellenorizve && <p class="ellenorizendo">ELLENŐRIZENDŐ: a feltételeket élesítés előtt a hivatalos tájékoztató és a bankpartnerek alapján ellenőrizni kell. Utoljára frissítve: {t.data.frissitve}.</p>}
+        <Content />
+        {t.data.forras && <p><small>Forrás: <a href={t.data.forras} rel="noopener">{new URL(t.data.forras).hostname}</a></small></p>}
+        <p><a href="/hitel/" class="btn btn-lila">Számold ki a törlesztőt →</a></p>
+      </article>
+      <aside><LeadForm id="tam-lead" forras={`támogatás: ${t.data.cim}`} cim="Kérdésed van? Visszahívunk." /></aside>
+    </div>
+  </section>
+</Base>
+<style>
+  .tam-lap { display: grid; grid-template-columns: 1fr 380px; gap: 40px; align-items: start; }
+  article { max-width: 70ch; }
+  article :global(blockquote) { margin: 0 0 1em; padding: 10px 16px; border-left: 4px solid var(--kiemelo); background: #fffaf0; }
+  aside { position: sticky; top: 90px; }
+  @media (max-width: 900px) { .tam-lap { grid-template-columns: 1fr; } aside { position: static; } }
+</style>

@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ListingCard from '../../components/ListingCard.astro';
+import { getListings } from '../../lib/listings';
+const listings = await getListings();
+const tipusok = [...new Set(listings.map((l) => l.tipus))];
+---
+<Base title="Eladó és kiadó ingatlanok Pápán" description={`${listings.length} eladó és kiadó lakás, ház, telek Pápán és környékén. Minden ingatlanhoz havi törlesztő-becslés és támogatás-ellenőrzés.`}>
+  <PageHero cim="Ingatlanok Pápán és környékén" alcim="Minden ingatlannál látod, mennyi lenne a havi törlesztő Wekerle Plusz hitellel." />
+  <section class="section">
+    <div class="wrap">
+      <form class="szuro kartya" data-szuro onsubmit="return false">
+        <div class="mezo"><label for="sz-ugylet">Ügylet</label>
+          <select id="sz-ugylet" name="ugylet"><option value="">Mind</option><option value="eladó">Eladó</option><option value="kiadó">Kiadó</option></select></div>
+        <div class="mezo"><label for="sz-tipus">Típus</label>
+          <select id="sz-tipus" name="tipus"><option value="">Mind</option>{tipusok.map((t) => <option value={t}>{t}</option>)}</select></div>
+        <div class="mezo"><label for="sz-max">Max. ár</label>
+          <select id="sz-max" name="max"><option value="">Nincs</option><option value="30000000">30 M Ft</option><option value="40000000">40 M Ft</option><option value="50000000">50 M Ft</option><option value="70000000">70 M Ft</option><option value="100000000">100 M Ft</option></select></div>
+        <div class="mezo"><label for="sz-szoba">Min. szoba</label>
+          <select id="sz-szoba" name="szoba"><option value="">Mind</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></div>
+        <div class="mezo"><label class="jelolo"><input type="checkbox" name="uj" /> Csak új építésű (3% Wekerle)</label></div>
+      </form>
+      <p class="talalat"><strong data-db>{listings.length}</strong> ingatlan</p>
+      <div class="grid g3" data-lista>{listings.map((l) => <ListingCard l={l} />)}</div>
+      <p class="ures" data-ures hidden>Nincs a szűrésnek megfelelő ingatlan. <a href="/visszahivas/">Szólj, mit keresel</a>, és jelezzük, ha bejön ilyen.</p>
+      <p class="apro">*Becsült havi törlesztő 20% önerővel (legfeljebb 50 M Ft hitellel), 25 évre, Wekerle Plusz kamattal (új: 3%, használt: 5%). Tájékoztató jellegű.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .szuro { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; align-items: end; margin-bottom: 20px; }
+  .szuro .mezo { margin: 0; }
+  .szuro select { text-transform: capitalize; }
+  .talalat { color: var(--halvany); }
+  .apro { font-size: .82rem; color: var(--halvany); margin-top: 16px; }
+</style>
+<script>
+  const f = document.querySelector<HTMLFormElement>('[data-szuro]')!;
+  const kartyak = [...document.querySelectorAll<HTMLElement>('[data-lista] > a')];
+  function szur() {
+    const d = new FormData(f);
+    const ugylet = d.get('ugylet'), tipus = d.get('tipus'), max = +(d.get('max') || 0), szoba = +(d.get('szoba') || 0), uj = d.get('uj');
+    let n = 0;
+    kartyak.forEach((k) => {
+      const ok = (!ugylet || k.dataset.ugylet === ugylet) && (!tipus || k.dataset.tipus === tipus)
+        && (!max || +k.dataset.ar! <= max) && (!szoba || +k.dataset.szobak! >= szoba) && (!uj || k.dataset.uj === '1');
+      k.hidden = !ok; if (ok) n++;
+    });
+    document.querySelector('[data-db]')!.textContent = String(n);
+    document.querySelector<HTMLElement>('[data-ures]')!.hidden = n > 0;
+    const q = new URLSearchParams([...d].filter(([, v]) => v) as [string, string][]);
+    history.replaceState(null, '', q.toString() ? `?${q}` : location.pathname);
+  }
+  new URLSearchParams(location.search).forEach((v, k) => {
+    const el = f.elements.namedItem(k) as HTMLInputElement | null;
+    if (el) el.type === 'checkbox' ? (el.checked = true) : (el.value = v);
+  });
+  f.addEventListener('input', szur);
+  szur();
+</script>

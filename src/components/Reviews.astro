@@ -1,0 +1,19 @@
+---
+import reviews from '../data/reviews.json';
+---
+<div class="grid g3">
+  {reviews.lista.map((r) => (
+    <figure class="kartya ertekeles">
+      <div class="csillag" aria-label={`${r.csillag} csillag`}>{'★'.repeat(r.csillag)}</div>
+      <blockquote>„{r.szoveg}”</blockquote>
+      <figcaption>{r.nev}</figcaption>
+    </figure>
+  ))}
+</div>
+{reviews.googleLink && <p class="center" style="margin-top:20px"><a class="btn btn-kontur" href={reviews.googleLink} rel="noopener">Összes értékelés a Google-on</a></p>}
+<style>
+  .ertekeles { margin: 0; }
+  .csillag { color: var(--kiemelo); font-size: 1.2rem; letter-spacing: 2px; }
+  blockquote { margin: 10px 0; font-style: italic; }
+  figcaption { font-weight: 700; color: var(--lila-sotet); }
+</style>

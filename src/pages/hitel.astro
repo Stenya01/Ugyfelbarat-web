@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Calculator from '../components/Calculator.astro';
+---
+<Base title="Hitelkalkulátor – Wekerle Plusz, CSOK Plusz, lakáshitel" description="Számold ki a havi törlesztőt Wekerle Plusz (3% / 5%), CSOK Plusz vagy piaci lakáshitel esetén. Díjmentes hitelügyintézés minden nagy magyar banknál, Pápán.">
+  <PageHero cim="Mennyi hitelt kaphatok?" alcim="Számold ki a havi törlesztőt, aztán összehasonlítjuk neked az összes nagy magyar bank ajánlatát, díjmentesen." />
+  <section class="section">
+    <div class="wrap"><Calculator /></div>
+  </section>
+  <section class="section alt">
+    <div class="wrap grid g3">
+      <div><h3>Minden bank egy helyen</h3><p>Nem kell bankfiókról bankfiókra járnod. Mi bekérjük és összehasonlítjuk az ajánlatokat.</p></div>
+      <div><h3>Akár kedvezményesebb kamat</h3><p>Partnerbankjainknál gyakran jobb feltételeket tudunk elérni, mint amit a fiókban kapnál.</p></div>
+      <div><h3>Támogatással kombinálva</h3><p>Wekerle Plusz, CSOK Plusz, babaváró: megmutatjuk, mi fér össze, és mi éri meg a legjobban.</p></div>
+    </div>
+  </section>
+</Base>

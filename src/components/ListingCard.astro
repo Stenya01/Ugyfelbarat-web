@@ -1,0 +1,44 @@
+---
+import type { Listing } from '../lib/listings';
+import { formatAr, formatFt, haviTorleszto } from '../lib/format';
+interface Props { l: Listing }
+const { l } = Astro.props;
+const borito = l.kepek[0];
+const havi = l.ugylet === 'eladó' && l.tipus !== 'telek' && l.tipus !== 'üzlet'
+  ? haviTorleszto(Math.min(l.ar * 0.8, 50_000_000), l.ujEpitesu ? 3 : 5, 25) : null;
+---
+<a class="ing-kartya" href={`/ingatlanok/${l.id}/`}
+   data-tipus={l.tipus} data-ugylet={l.ugylet} data-ar={l.ar} data-szobak={l.szobak ?? 0} data-uj={l.ujEpitesu ? '1' : '0'}>
+  <div class="kep">
+    {borito
+      ? <img src={borito} alt={l.cim} loading="lazy" width="600" height="400" />
+      : <div class="helyorzo" aria-hidden="true"><svg viewBox="0 0 64 64" width="56"><path d="M10 32 32 13l22 19v20a3 3 0 0 1-3 3H39V40H25v15H13a3 3 0 0 1-3-3z" fill="currentColor"/></svg><span>Fotó hamarosan</span></div>}
+    <span class="cimke ugylet">{l.ugylet}</span>
+    {l.ujEpitesu && <span class="cimke sarga uj">új építésű</span>}
+  </div>
+  <div class="test">
+    <p class="ar">{formatAr(l)}</p>
+    <h3>{l.cim}</h3>
+    <p class="adatok">
+      {l.varos}{l.varosresz && `, ${l.varosresz}`}
+      {l.alapterulet && <> · {l.alapterulet} m²</>}
+      {l.szobak && <> · {l.szobak} szoba</>}
+      {!l.alapterulet && l.telekterulet && <> · {l.telekterulet} m² telek</>}
+    </p>
+    {havi && <p class="havi">Wekerle Plusszal kb. <strong>{formatFt(havi)}/hó</strong>*</p>}
+  </div>
+</a>
+<style>
+  .ing-kartya { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--keret); border-radius: var(--r); overflow: hidden; text-decoration: none; color: inherit; box-shadow: var(--arnyek); transition: transform .15s; }
+  .ing-kartya:hover { transform: translateY(-3px); }
+  .kep { position: relative; aspect-ratio: 3/2; background: var(--lila-vilagos); }
+  .kep img { width: 100%; height: 100%; object-fit: cover; }
+  .helyorzo { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--lila-kozep); gap: 6px; font-size: .85rem; }
+  .ugylet { position: absolute; top: 12px; left: 12px; background: #fff; text-transform: capitalize; }
+  .uj { position: absolute; top: 12px; right: 12px; }
+  .test { padding: 16px 18px 20px; }
+  .ar { font-size: 1.35rem; font-weight: 750; color: var(--lila); margin: 0 0 4px; }
+  h3 { font-size: 1.05rem; color: var(--szoveg); margin-bottom: 6px; }
+  .adatok { color: var(--halvany); font-size: .92rem; margin: 0 0 8px; }
+  .havi { font-size: .9rem; background: var(--lila-vilagos); border-radius: 8px; padding: 6px 10px; margin: 0; }
+</style>

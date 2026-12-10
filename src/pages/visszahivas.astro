@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import LeadForm from '../components/LeadForm.astro';
+import site from '../data/site.json';
+---
+<Base title="Visszahívás kérése" description="Kérj díjmentes visszahívást ingatlan, lakáshitel vagy támogatás ügyben. Munkaidőben 1 órán belül hívunk.">
+  <PageHero cim="Visszahívunk, díjmentesen" alcim="Ingatlan, hitel vagy támogatás: írd meg, miben segíthetünk, és munkaidőben általában 1 órán belül hívunk." />
+  <section class="section">
+    <div class="wrap" style="max-width:600px">
+      <LeadForm forras="visszahívás" cim="" />
+      <p class="center" style="margin-top:20px">Inkább te hívnál? <a href={`tel:${site.telefonLink}`}><strong>{site.telefon}</strong></a></p>
+    </div>
+  </section>
+</Base>

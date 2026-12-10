@@ -1,0 +1,120 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+import ListingCard from '../components/ListingCard.astro';
+import Quiz from '../components/Quiz.astro';
+import Reviews from '../components/Reviews.astro';
+import Team from '../components/Team.astro';
+import { getListings } from '../lib/listings';
+import { getCollection } from 'astro:content';
+
+const listings = await getListings();
+const kiemelt = listings.filter((l) => l.kiemelt && l.ugylet === 'eladó').slice(0, 6);
+const tamogatasok = (await getCollection('tamogatasok')).sort((a, b) => a.data.sorrend - b.data.sorrend);
+---
+<Base title={site.nev} description="Ingatlan, lakáshitel és támogatás Pápán egy helyen. Wekerle Plusz, CSOK Plusz, babaváró ügyintézés minden bankkal, fix 2% jutalék, díjmentes konzultáció.">
+  <section class="hero">
+    <div class="wrap hero-belso">
+      <div>
+        <span class="cimke sarga">Új: Wekerle Plusz fix 3% / 5%</span>
+        <h1>Pápai otthon, hitel és támogatás <span>egy helyen</span>, díjmentesen.</h1>
+        <p class="lead">{site.evekSzama} éve segítünk pápai családoknak megtalálni az otthonukat, és elintézzük hozzá a hitelt és az állami támogatást, az összes nagy magyar banknál.</p>
+        <div class="cta-k">
+          <a href="/hitel/" class="cta"><strong>Mennyi hitelt kaphatok?</strong><span>Hitelkalkulátor →</span></a>
+          <a href="/ertekbecsles/" class="cta"><strong>Mennyit ér az ingatlanom?</strong><span>Ingyenes értékbecslés →</span></a>
+          <a href="/visszahivas/" class="cta cta-sarga"><strong>Visszahívást kérek</strong><span>1 órán belül hívunk* →</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap center">
+      <h2>Milyen támogatás jár neked?</h2>
+      <p class="lead">5 kérdés, 30 másodperc. Megmutatjuk, milyen kedvezményes hitelekre és támogatásokra lehetsz jogosult.</p>
+    </div>
+    <div class="wrap" style="margin-top:24px"><Quiz /></div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <div class="fejsor">
+        <h2>Kiemelt ingatlanok</h2>
+        <a href="/ingatlanok/" class="btn btn-kontur">Mind a {listings.length} ingatlan →</a>
+      </div>
+      <div class="grid g3">{kiemelt.map((l) => <ListingCard l={l} />)}</div>
+      <p class="apro">*Becsült havi törlesztő 20% önerővel (legfeljebb 50 M Ft hitellel), 25 évre, Wekerle Plusz kamattal (új: 3%, használt: 5%). Tájékoztató jellegű.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="center">Hitel és támogatás, amit végigintézünk</h2>
+      <div class="grid g4" style="margin-top:24px">
+        {tamogatasok.map((t) => (
+          <a href={`/tamogatasok/${t.id}/`} class="kartya tam">
+            <span class="cimke">{t.data.kiemeles}</span>
+            <h3>{t.data.cim}</h3>
+            <p>{t.data.rovid}</p>
+            <span class="tovabb">Részletek →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section lila">
+    <div class="wrap">
+      <h2 class="center">Miért az Ügyfélbarát?</h2>
+      <div class="grid g3" style="margin-top:24px">
+        {site.elonyok.map((e) => (
+          <div class="elony"><h3>{e.cim}</h3><p>{e.szoveg}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="center">Ügyfeleink mondták</h2>
+      <div style="margin-top:24px"><Reviews /></div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <h2 class="center">Velünk fogsz beszélni</h2>
+      <div style="margin-top:24px"><Team /></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap center">
+      <h2>Kérdésed van? Hívj minket, vagy visszahívunk.</h2>
+      <p class="lead">Az első konzultáció díjmentes, és semmire nem kötelez.</p>
+      <p><a class="btn btn-lila" href={`tel:${site.telefonLink}`}>{site.telefon}</a> <a class="btn btn-fo" href="/visszahivas/">Visszahívást kérek</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { background: radial-gradient(circle at 85% 20%, var(--lila-kozep), var(--lila) 45%, var(--lila-sotet)); color: #fff; padding: 64px 0 72px; }
+  .hero h1 { color: #fff; max-width: 18ch; }
+  .hero h1 span { color: var(--kiemelo); }
+  .hero .lead { color: #eadff5; }
+  .cta-k { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 28px; max-width: 900px; }
+  .cta { background: #fff; color: var(--lila-sotet); border-radius: var(--r); padding: 18px 20px; text-decoration: none; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.18); transition: transform .15s; }
+  .cta:hover { transform: translateY(-3px); }
+  .cta strong { font-size: 1.1rem; }
+  .cta span { color: var(--lila); font-weight: 600; font-size: .92rem; }
+  .cta-sarga { background: var(--kiemelo); }
+  .cta-sarga span { color: #5a3a00; }
+  .fejsor { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+  .fejsor h2 { margin: 0; }
+  .apro { font-size: .82rem; color: var(--halvany); margin-top: 16px; }
+  .tam { text-decoration: none; color: inherit; display: flex; flex-direction: column; }
+  .tam h3 { margin-top: 12px; }
+  .tovabb { margin-top: auto; color: var(--lila); font-weight: 650; }
+  .elony { border-left: 4px solid var(--kiemelo); padding-left: 16px; }
+  .elony p { color: #eadff5; }
+</style>
